@@ -2400,9 +2400,11 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a,
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a {
     text-decoration: none !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a:hover,
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:hover {
-    text-decoration: underline !important;
+@media (hover: hover) {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a:hover,
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:hover {
+        text-decoration: underline !important;
+    }
 }
 
 /* Compact sidebar table rows */
