@@ -7,8 +7,8 @@
         <div>
             <dt>Livery</dt>
             <dd>
-        {% if vehicle.livery.image_url %}<img src="{{ vehicle.livery.image_url }}" class="livery" alt="{{ vehicle.livery.name }}">{% else %}<div class="livery" style="background:{{ vehicle.get_livery }}"></div>{% endif %}
-        {% if vehicle.livery.show_name %}{{ vehicle.livery.name }}{% endif %}
+
+{% if vehicle.livery.image_url %}<img src="{{ vehicle.livery.image_url }}" class="livery" alt="{{ vehicle.livery.name }}">{% else %}<div class="livery" style="background:{{ vehicle.get_livery }}"></div>{% endif %}{% if vehicle.livery.show_name %}<span>{{ vehicle.livery.name }}</span>{% endif %}
             </dd>
         </div>
     {% endif %}

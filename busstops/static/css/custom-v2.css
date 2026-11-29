@@ -2037,10 +2037,7 @@ body.redesign-v2.vehicle-detail-page #content > nav a {
 }
 
 /* Vehicle detail — livery swatch align with text */
-body.redesign-v2.vehicle-detail-page .contact-details dd {
-    display: flex !important;
-    align-items: center !important;
-}
+
 body.redesign-v2.vehicle-detail-page .contact-details .livery {
     flex-shrink: 0 !important;
     vertical-align: middle !important;
@@ -2572,3 +2569,9 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td {
 }
 
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.split-empty-actual { box-shadow: none !important; background: transparent !important; border-top-color: #2a2a40 !important; }
+body.redesign-v2.vehicle-detail-page .contact-details dd:has(.livery) {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
