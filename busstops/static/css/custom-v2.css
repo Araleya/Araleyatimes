@@ -2233,14 +2233,14 @@ body.redesign-v2.vehicle-detail-page .trip-timetable thead th:first-child {
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr {
     cursor: pointer !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border) {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual) {
     background: rgba(255,107,157,0.06) !important;
     box-shadow: inset 0 1px 0 #ff6b9d, inset 0 -1px 0 #ff6b9d !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):first-child {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual):first-child {
     box-shadow: inset 1px 0 0 #ff6b9d, inset 0 1px 0 #ff6b9d, inset 0 -1px 0 #ff6b9d !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):last-child {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual):last-child {
     box-shadow: inset -1px 0 0 #ff6b9d, inset 0 1px 0 #ff6b9d, inset 0 -1px 0 #ff6b9d !important;
 }
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.rs-highlight {
@@ -2570,3 +2570,5 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td {
     min-height: 1.5em;
     border: 1px solid #2a2a40 !important;
 }
+
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.split-empty-actual { box-shadow: none !important; background: transparent !important; border-top-color: #2a2a40 !important; }

@@ -135,7 +135,7 @@ function Row({
   if (actual) {
     actual = <td rowSpan={actualRowSpan}>{actual}</td>;
   } else if (!skipActualCell) {
-    actual = <td></td>;
+    actual = <td rowSpan={actualRowSpan}></td>;
   }
 
   let caveat: ReactElement | undefined;
@@ -179,6 +179,7 @@ function Row({
       {rowSpan ? (
         <tr className={className}>
           <td>{stop.aimed_departure_time}</td>
+          {skipActualCell ? <td className="split-empty-actual"></td> : null}
         </tr>
       ) : null}
     </React.Fragment>
@@ -278,16 +279,14 @@ const TripTimetable = React.memo(function TripTimetable({
                   actualVal = vehicle.datetime;
                   if (actualVal) {
                     const extra = (vehicle.progress.progress > 0.1) ? 1 : 0;
-                    const span = (hasRowSpan ? 2 : 1) + extra;
+                    const span = 1 + extra;
                     if (span > 1) skipUntil = i + span - 1;
                   }
                 } else if (!vehicle?.progress || vehicle.progress.id + 1 !== stop.id) {
                   actualVal = stop.actual_departure_time;
                 }
               }
-              if (actualVal && hasRowSpan) {
-                skipUntil = Math.max(skipUntil, i + 1);
-              }
+              // Row component handles split rowspan internally - don't skip next stop
               return (
                 <Row
                   key={stop.id || i}
