@@ -280,7 +280,7 @@ function Sidebar({
 
       previousLink = (
         <p className="previous">
-          <a href={`#journeys/${journey.previous.id}`}>&larr; {previousLink}</a>
+          <a href={`#journeys/${journey.previous.id}`} onTouchStart={(e) => e.currentTarget.classList.add("tap-active")} onTouchEnd={(e) => e.currentTarget.classList.remove("tap-active")}>&larr; {previousLink}</a>
         </p>
       );
     }
@@ -288,7 +288,7 @@ function Sidebar({
       nextLink = formatDatetime(journey.next.datetime, date);
       nextLink = (
         <p className="next">
-          <a href={`#journeys/${journey.next.id}`}>{nextLink} &rarr;</a>
+          <a href={`#journeys/${journey.next.id}`} onTouchStart={(e) => e.currentTarget.classList.add("tap-active")} onTouchEnd={(e) => e.currentTarget.classList.remove("tap-active")}>{nextLink} &rarr;</a>
         </p>
       );
     }
@@ -528,6 +528,9 @@ export default function JourneyMap({
   const onMapInit = React.useCallback((map: MapGL) => {
     // debugger;
     mapRef.current = map;
+    // Fix mobile portrait: container may not have final dimensions yet
+    setTimeout(() => { try { map.resize(); } catch(e) {} }, 100);
+    setTimeout(() => { try { map.resize(); } catch(e) {} }, 500);
 
     // if (bounds) {
     //   map.fitBounds(bounds, {

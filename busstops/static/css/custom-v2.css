@@ -2639,3 +2639,22 @@ body.redesign-v2.vehicle-detail-page .contact-details dd:has(.livery) {
         width: 50% !important;
     }
 }
+
+@media (hover: none) {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a,
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a {
+        -webkit-tap-highlight-color: transparent !important;
+    }
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a:hover,
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:hover,
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a:active,
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:active {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #ff6b9d !important;
+    }
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a.tap-active,
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a.tap-active {
+        color: #ff8db5 !important;
+    }
+}
