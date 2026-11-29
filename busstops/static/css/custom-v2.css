@@ -2600,4 +2600,12 @@ body.redesign-v2.vehicle-detail-page .contact-details dd:has(.livery) {
         width: max-content !important;
         min-width: 100% !important;
     }
+    body.redesign-v2.vehicle-detail-page .journey-map {
+        left: 0 !important;
+        width: 100% !important;
+    }
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
 }
