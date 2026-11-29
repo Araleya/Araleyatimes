@@ -2575,3 +2575,29 @@ body.redesign-v2.vehicle-detail-page .contact-details dd:has(.livery) {
     align-items: center !important;
     gap: 6px !important;
 }
+
+/* === Vehicle detail mobile === */
+@media (max-width: 650px) {
+    body.redesign-v2.vehicle-detail-page h1 {
+        font-size: 32px !important;
+        flex-wrap: nowrap !important;
+    }
+    body.redesign-v2.vehicle-detail-page h1 .reg,
+    body.redesign-v2.vehicle-detail-page h1 s.reg,
+    body.redesign-v2.vehicle-detail-page h1 span.reg {
+        font-size: 32px !important;
+        padding: 5px 12px !important;
+    }
+    body.redesign-v2.vehicle-detail-page .horizontal {
+        flex-wrap: nowrap !important;
+    }
+    body.redesign-v2.vehicle-detail-page #journeys .table-wrapper {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    body.redesign-v2.vehicle-detail-page #journeys table {
+        width: max-content !important;
+        min-width: 100% !important;
+    }
+}
