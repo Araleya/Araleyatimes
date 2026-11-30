@@ -135,6 +135,8 @@ urlpatterns = [
 urlpatterns += bustimes_views + disruptions_urls + vehicles_urls + vosa_urls
 urlpatterns += [path("tracker", views.tracker, name="tracker"), path("tracker/stop", views.tracker_stop, name="tracker_stop"), path("tracker-root", views.tracker_root, name="tracker_root")]
 urlpatterns += [path("api/working-timetable/", views.working_timetable), path("api/route-vehicles/", views.route_vehicles_api), path("api/fleet-garages/", views.fleet_garages_api), path("api/place-search/", views.place_search), path("api/services-by-place/", views.services_by_place)]
+from busstops import planner_views
+urlpatterns += [path("api/planner/departures/", planner_views.planner_departures), path("api/planner/trip/<int:trip_id>/", planner_views.planner_trip), path("api/planner/nearby-stops/", planner_views.planner_nearby_stops)]
 
 
 if apps.is_installed("debug_toolbar"):
