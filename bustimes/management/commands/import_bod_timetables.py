@@ -194,6 +194,7 @@ def bus_open_data(api_key, specific_operator):
             url = json["next"]
 
     all_source_ids = []
+    failed_downloads = []
 
     for source in timetable_data_sources:
         if not is_noc(source.search):
@@ -252,7 +253,14 @@ def bus_open_data(api_key, specific_operator):
                 command.source.datetime = dataset["modified"]
 
                 with log_time_taken(logger):
-                    download(path, url=command.source.url, session=session)
+                    try:
+                        download(path, url=command.source.url, session=session)
+                    except requests.RequestException as e:
+                        logger.error(
+                            f"  SKIPPED {dataset['name']} - download kept failing: {e.__class__.__name__}"
+                        )
+                        failed_downloads.append(dataset["name"])
+                        continue
 
                     handle_file(command, path)
 
@@ -274,6 +282,11 @@ def bus_open_data(api_key, specific_operator):
         command.service_ids = service_ids
         command.finish_services()
         all_source_ids += [source.id for source in sources]
+
+    if failed_downloads:
+        logger.error(
+            f"{len(failed_downloads)} datasets skipped (download kept failing): {failed_downloads}"
+        )
 
     if not specific_operator:
         to_delete = DataSource.objects.filter(

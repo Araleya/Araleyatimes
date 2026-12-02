@@ -1,4 +1,5 @@
 import logging
+import time
 from datetime import datetime, timezone
 from http import HTTPStatus
 
@@ -12,10 +13,26 @@ def write_file(path, response):
             open_file.write(chunk)
 
 
-def download(path, url, session=None):
-    response = (session or requests).get(url, stream=True, timeout=61)
-    response.raise_for_status()
-    write_file(path, response)
+def download(path, url, session=None, attempts=3):
+    # Slow servers (e.g. BODS with big Stagecoach files) used to time out after
+    # 61 seconds and kill the whole import. Wait longer and retry a few times.
+    for attempt in range(1, attempts + 1):
+        try:
+            response = (session or requests).get(url, stream=True, timeout=(30, 300))
+            response.raise_for_status()
+            write_file(path, response)
+            return
+        except (
+            requests.ConnectionError,
+            requests.Timeout,
+            requests.exceptions.ChunkedEncodingError,
+        ) as e:
+            if attempt == attempts:
+                raise
+            logging.getLogger(__name__).warning(
+                f"download failed ({e.__class__.__name__}), retry {attempt} of {attempts - 1}: {url}"
+            )
+            time.sleep(10 * attempt)
 
 
 def download_if_modified(path, source, session=None):
@@ -26,7 +43,7 @@ def download_if_modified(path, source, session=None):
         headers["if-none-match"] = source.etag
 
     response = (session or requests).get(
-        source.url, headers=headers, stream=True, timeout=61
+        source.url, headers=headers, stream=True, timeout=(30, 300)
     )
 
     modified = response.status_code != HTTPStatus.NOT_MODIFIED

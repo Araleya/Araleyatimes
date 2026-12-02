@@ -19,6 +19,8 @@ from tqdm import tqdm
 from django.core.management.base import BaseCommand
 from django.contrib.gis.geos import Point, LineString
 from django.db import IntegrityError
+from django.db import OperationalError as _OperationalError
+import time as _time
 from django.db.models import Count, Exists, OuterRef, Q
 from django.db.models.functions import Now, Upper
 from titlecase import titlecase
@@ -541,6 +543,17 @@ class Command(BaseCommand):
         return {key: value for key, value in operators.items() if value}
 
     def mark_old_services_as_not_current(self):
+        # Retry if live tracking deadlocks with us on vehicle journeys
+        for attempt in range(1, 6):
+            try:
+                return self._mark_old_once()
+            except _OperationalError as e:
+                if "deadlock detected" not in str(e) or attempt == 5:
+                    raise
+                logger.warning(f"  deadlock removing old routes - retrying in {attempt * 5}s (try {attempt + 1} of 5)")
+                _time.sleep(attempt * 5)
+
+    def _mark_old_once(self):
         # delete old routes, if no longer in the dataset OR
         # all the service's routes' end dates are in the past
         old_routes = self.source.route_set.filter(
@@ -1644,6 +1657,18 @@ class Command(BaseCommand):
                 self.garages[garage_code] = garage
 
     def handle_file(self, open_file, filename: str):
+        # Retry the whole file if live tracking deadlocks with us on vehicle journeys
+        for attempt in range(1, 6):
+            try:
+                return self._handle_file_once(open_file, filename)
+            except _OperationalError as e:
+                if "deadlock detected" not in str(e) or attempt == 5:
+                    raise
+                logger.warning(f"  deadlock on {filename} - retrying in {attempt * 5}s (try {attempt + 1} of 5)")
+                _time.sleep(attempt * 5)
+                open_file.seek(0)
+
+    def _handle_file_once(self, open_file, filename: str):
         sha1 = hashlib.sha1(usedforsecurity=False)
         while chunk := open_file.read(65536):
             sha1.update(chunk)

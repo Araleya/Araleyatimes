@@ -145,3 +145,5 @@ if apps.is_installed("debug_toolbar"):
     urlpatterns += [
         path("__debug__", include(debug_toolbar.urls)),
     ]
+
+urlpatterns += [path("api/planner/search/", planner_views.planner_search)]

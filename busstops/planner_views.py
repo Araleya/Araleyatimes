@@ -273,3 +273,58 @@ def planner_nearby_stops(request):
         )
 
     return JsonResponse(result)
+
+
+# ---- Planner search: places with ALL their served stops, plus stops matched by name ----
+from django.db.models import Exists as _Exists, OuterRef as _OuterRef, Q as _Q
+from django.http import JsonResponse as _JsonResponse
+from busstops.models import Locality as _Locality, Service as _Service, StopPoint as _StopPoint
+
+
+def planner_search(request):
+    q = " ".join(request.GET.get("q", "").split())
+    if len(q) < 2:
+        return _JsonResponse({"results": [], "stops": []})
+    served = _Exists(_Service.objects.filter(stops=_OuterRef("pk"), current=True))
+
+    def stop_json(s):
+        return {
+            "atco_code": s.atco_code,
+            "name": s.common_name,
+            "indicator": s.indicator or "",
+            "locality": s.locality.name if s.locality_id else "",
+        }
+
+    lq = q.lower()
+    locs = list(_Locality.objects.filter(name__icontains=q).select_related("parent")[:40])
+    locs.sort(key=lambda l: (l.name.lower() != lq, not l.name.lower().startswith(lq), l.name))
+    results = []
+    for loc in locs:
+        if len(results) >= 8:
+            break
+        stops = (_StopPoint.objects.filter(locality=loc, active=True).filter(served)
+                 .select_related("locality").order_by("common_name", "indicator")[:300])
+        stops = [stop_json(s) for s in stops]
+        if not stops:
+            continue
+        qualifier = getattr(loc, "qualifier_name", "") or (loc.parent.name if loc.parent_id else "")
+        results.append({"id": loc.pk, "name": loc.name, "qualifier": qualifier, "stops": stops})
+
+    matched = []
+    words = q.split()
+    if len(words) >= 2:
+        sq = _StopPoint.objects.filter(active=True)
+        rail_words = {"train", "trains", "rail", "railway"}
+        station_words = {"station", "stations", "stn"}
+        for w in words:
+            lw = w.lower()
+            if lw in rail_words:
+                sq = sq.filter(_Q(common_name__icontains="rail") | _Q(common_name__icontains="train"))
+            elif lw in station_words:
+                sq = sq.filter(_Q(common_name__icontains="station") | _Q(common_name__iregex=r"\ystn\y") | _Q(common_name__icontains="interchange"))
+            else:
+                sq = sq.filter(_Q(common_name__icontains=w) | _Q(locality__name__icontains=w) | _Q(town__icontains=w))
+        sq = sq.filter(served).select_related("locality").order_by("locality__name", "common_name", "indicator")[:40]
+        matched = [stop_json(s) for s in sq]
+
+    return _JsonResponse({"results": results, "stops": matched})
