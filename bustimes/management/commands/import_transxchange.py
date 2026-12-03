@@ -542,6 +542,30 @@ class Command(BaseCommand):
 
         return {key: value for key, value in operators.items() if value}
 
+    def bods_has_same_route(self, operators, description):
+        # same operator name (e.g. TBTN + BRTB are both "trentbarton") serving the same set of places
+        def places(d):
+            d = (d or "").split(":", 1)[-1]
+            return frozenset(p.strip().lower() for p in re.split(r"\s+-\s+", d) if p.strip())
+
+        want = places(description)
+        if len(want) < 2:
+            return False
+        names = frozenset(o.name for o in operators.values() if o.name)
+        if not names:
+            return False
+        cache = self.__dict__.setdefault("_bods_routes", {})
+        if names not in cache:
+            cache[names] = {
+                places(s.description)
+                for s in Service.objects.filter(current=True, operator__name__in=names)
+                .exclude(description="")
+                .select_related("source")
+                .distinct()
+                if s.source and not s.source.is_tnds()
+            }
+        return want in cache[names]
+
     def mark_old_services_as_not_current(self):
         # Retry if live tracking deadlocks with us on vehicle journeys
         for attempt in range(1, 6):
@@ -570,9 +594,15 @@ class Command(BaseCommand):
                 end_date__lt=self.source.datetime,
             ),
         )
-        # do this first to prevent IntegrityError (VehicleJourney trip field)
-        old_routes.update(service=None)
-        old_routes.delete()
+        # in batches so one huge delete (trips, stop times...) can't go over PostgreSQL's 1 GB limit
+        old_ids = list(old_routes.values_list("id", flat=True))
+        for i in range(0, len(old_ids), 100):
+            chunk = Route.objects.filter(id__in=old_ids[i : i + 100])
+            # do this first to prevent IntegrityError (VehicleJourney trip field)
+            chunk.update(service=None)
+            chunk.delete()
+        if old_ids:
+            logger.info(f"  removed {len(old_ids)} old routes")
 
         old_services = self.source.service_set.filter(current=True, route=None)
         if old_services.update(current=False):
@@ -1160,6 +1190,11 @@ class Command(BaseCommand):
 
         if description == "Origin - Destination":
             description = ""
+
+        # TNDS: skip a route BODS already has under another name (e.g. trentbarton "cal" = BODS "CC")
+        if self.source.is_tnds() and self.source.name != "L" and operators and self.bods_has_same_route(operators, description):
+            logger.info(f"skipping {filename} {txc_service.service_code} ({description}) - already in BODS")
+            return
 
         if re.match(r"^P[BCDFGHKM]\d+:\d+.*$", txc_service.service_code) or re.match(
             r"^UZ[a-zA-Z0-9]+:.*$", txc_service.service_code
