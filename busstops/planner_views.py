@@ -227,7 +227,7 @@ def planner_nearby_stops(request):
     if not atco:
         return HttpResponseBadRequest("'near' is required (an ATCO code)")
     try:
-        radius = min(max(int(request.GET.get("radius", 300)), 50), 2000)
+        radius = min(max(int(request.GET.get("radius", 300)), 50), 800)
     except ValueError:
         return HttpResponseBadRequest("'radius' must be a whole number of metres")
 
@@ -248,7 +248,7 @@ def planner_nearby_stops(request):
         )
         .annotate(distance=Distance("latlong", origin.latlong))
         .select_related("locality")
-        .order_by("distance")[:30]
+        .order_by("distance")[:50]
     )
 
     for stop in nearby:
