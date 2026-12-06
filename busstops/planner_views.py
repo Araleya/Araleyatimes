@@ -67,6 +67,7 @@ def planner_departures(request):
 
     rows = []
     seen = set()
+    conts_cache = {}
 
     for stop in stops:
         services = stop.service_set.filter(current=True, timetable_wrong=False).defer(
@@ -107,13 +108,25 @@ def planner_departures(request):
                 terminus = trip.end_datetime(date) if trip.end is not None else None
                 route = trip.route
                 dest = trip.destination
+                dest0 = (dest.locality.name if dest and dest.locality else "") or trip.headsign or ""
+
+                # Same bus carrying on as its next journey (e.g. the 20 splits at Honiton): show where it really ends
+                ck = (trip.id, date)
+                if ck not in conts_cache:
+                    conts_cache[ck] = _continuations(trip, date)
+                conts = conts_cache[ck]
+                if conts:
+                    dest = conts[-1].destination
+                    if conts[-1].end is not None:
+                        terminus = conts[-1].end_datetime(date)
 
                 rows.append(
                     (
                         departure,
                         {
                             "trip_id": trip.id,
-                            "_rank": (str(route.start_date or "") if route else "", trip.id),
+                            "_rank": (bool(conts), str(route.start_date or "") if route else "", trip.id),
+                            "_dest0": dest0,
                             "date": date.isoformat(),
                             "service_id": route.service_id if route else None,
                             "line_name": route.line_name if route else "",
@@ -149,13 +162,14 @@ def planner_departures(request):
     # the newest timetable version (latest route start date, then highest trip id).
     best = {}
     for departure, row in rows:
-        dest_town = (row["destination"] or {}).get("locality") or row["headsign"]
+        dest_town = row["_dest0"]  # where this journey itself ends, so the copy that carries on replaces the one that doesn't
         k = (row["line_name"], row["stop"]["atco_code"], row["departure"], dest_town)
         if k not in best or row["_rank"] > best[k][1]["_rank"]:
             best[k] = (departure, row)
     rows = sorted(best.values(), key=lambda row: row[0])
     for _, row in rows:
         row.pop("_rank", None)
+        row.pop("_dest0", None)
 
     return JsonResponse(
         {
@@ -168,6 +182,83 @@ def planner_departures(request):
     )
 
 
+def _continuations(trip, date, hops=3):
+    """Journeys the same bus carries on as after this one ends: next_trip, or the next journey in
+    the same block with the same route number, starting from the stop this one ends at and carrying
+    on the same way (not the return trip). E.g. Stagecoach 20: Seaton -> Honiton, then Honiton -> Taunton."""
+    from bustimes.utils import get_calendars
+
+    out = []
+    cur = trip
+    calendars = None
+    seen_stops = None
+    for _ in range(hops):
+        nxt = None
+        if cur.next_trip_id:
+            nxt = Trip.objects.select_related("route", "destination__locality").filter(id=cur.next_trip_id).first()
+        elif cur.block and cur.end is not None and cur.route_id:
+            last = None
+            if calendars is None:
+                calendars = get_calendars(date)
+            cands = (
+                Trip.objects.filter(
+                    block=cur.block,
+                    route__source_id=cur.route.source_id,
+                    route__line_name=cur.route.line_name,
+                    calendar__in=calendars,
+                    start__gte=cur.end,
+                    start__lte=cur.end + timedelta(minutes=15),
+                )
+                .exclude(id=cur.id)
+                .select_related("route", "destination__locality")
+                .order_by("start")[:5]
+            )
+            for c in cands:
+                if cur.inbound is not None and c.inbound is not None and c.inbound != cur.inbound:
+                    continue  # the return journey (cheap check first: most blocks just turn round)
+                if last is None:
+                    last = cur.stoptime_set.select_related("stop").order_by("id").last()
+                    if not last:
+                        break
+                if seen_stops is None:
+                    seen_stops = set(trip.stoptime_set.values_list("stop_id", flat=True))
+                c_stops = list(c.stoptime_set.order_by("id").values_list("stop_id", "stop__common_name"))
+                if not c_stops:
+                    continue
+                if not (c_stops[0][0] == last.stop_id or (last.stop and c_stops[0][1] == last.stop.common_name)):
+                    continue
+                if sum(1 for x in c_stops[1:] if x[0] in seen_stops) > 1:
+                    continue  # heading back the way it came
+                nxt = c
+                break
+        if nxt is None:
+            break
+        out.append(nxt)
+        if seen_stops is not None:
+            seen_stops |= set(nxt.stoptime_set.values_list("stop_id", flat=True))
+        cur = nxt
+    return out
+
+
+def _stop_row(st, date):
+    stop = st.stop
+    arrival = st.arrival_datetime(date) if st.arrival is not None else None
+    departure = st.departure_datetime(date) if st.departure is not None else None
+    return {
+        "stop_time_id": st.id,
+        "atco_code": st.stop_id or st.stop_code,
+        "name": _stop_name(stop, st.stop_code),
+        "locality": stop.locality.name if stop and stop.locality else "",
+        "arrival": _iso(arrival),
+        "arrival_time": _hhmm(arrival),
+        "departure": _iso(departure),
+        "departure_time": _hhmm(departure),
+        "pick_up": st.pick_up,
+        "set_down": st.set_down,
+        "timing_point": st.timing_status == "PTP",
+    }
+
+
 def planner_trip(request, trip_id):
     """Every stop one bus calls at, in order, with arrival and departure times."""
     trip = get_object_or_404(
@@ -178,29 +269,20 @@ def planner_trip(request, trip_id):
     )
     date = parse_date(request.GET.get("date") or "") or timezone.localdate()
 
-    stops = []
-    for st in trip.stoptime_set.select_related("stop__locality").order_by("id"):
-        stop = st.stop
-        arrival = st.arrival_datetime(date) if st.arrival is not None else None
-        departure = st.departure_datetime(date) if st.departure is not None else None
-        stops.append(
-            {
-                "stop_time_id": st.id,
-                "atco_code": st.stop_id or st.stop_code,
-                "name": _stop_name(stop, st.stop_code),
-                "locality": stop.locality.name if stop and stop.locality else "",
-                "arrival": _iso(arrival),
-                "arrival_time": _hhmm(arrival),
-                "departure": _iso(departure),
-                "departure_time": _hhmm(departure),
-                "pick_up": st.pick_up,
-                "set_down": st.set_down,
-                "timing_point": st.timing_status == "PTP",
-            }
-        )
+    stops = [_stop_row(st, date) for st in trip.stoptime_set.select_related("stop__locality").order_by("id")]
+
+    # Same bus carrying on as its next journey: its stops too, joined at the stop where it changes over
+    conts = _continuations(trip, date)
+    for c in conts:
+        for i, st in enumerate(c.stoptime_set.select_related("stop__locality").order_by("id")):
+            row = _stop_row(st, date)
+            if i == 0 and stops and stops[-1]["atco_code"] == row["atco_code"]:
+                stops[-1].update(departure=row["departure"], departure_time=row["departure_time"], pick_up=row["pick_up"])
+                continue
+            stops.append(row)
 
     route = trip.route
-    dest = trip.destination
+    dest = conts[-1].destination if conts else trip.destination
     return JsonResponse(
         {
             "trip_id": trip.id,
