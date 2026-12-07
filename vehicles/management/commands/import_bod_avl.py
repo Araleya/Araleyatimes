@@ -69,7 +69,7 @@ def get_destination_name(destination_ref: str) -> str:
 
 def get_line_name_query(line_ref: str) -> Q:
     line_name = line_ref.replace("_", " ").strip()
-    return (
+    query = (
         Exists(
             ServiceCode.objects.filter(
                 service=OuterRef("id"), scheme__endswith="SIRI", code=line_ref
@@ -80,6 +80,65 @@ def get_line_name_query(line_ref: str) -> Q:
             Route.objects.filter(service=OuterRef("id"), line_name__iexact=line_name)
         )
     )
+    # other ways the timetables write it: trentbarton "one" = 1, "mic" = TM, "93" = 9.3, "MAS-101", "LichCirc32" = 32
+    for other in _other_line_names(line_ref):
+        query |= Q(line_name__iexact=other) | Exists(
+            Route.objects.filter(service=OuterRef("id"), line_name__iexact=other)
+        )
+    return query
+
+
+# ---- show the timetable's route name when the live feed just writes it differently
+import re as _re
+
+# operators' brand names in their live feeds -> the route numbers in their timetables (trentbarton / Kinchbus)
+ROUTE_BRAND_NAMES = {
+    "mln": {"RM"}, "one": {"1"}, "sky": {"SN", "SNX"}, "all": {"TA"}, "cal": {"CC"}, "vil": {"V1"},
+    "con": {"C"}, "key": {"KC"}, "mic": {"TM"}, "rv": {"RV1"}, "swi": {"SW"},
+}
+
+
+def _other_line_names(line_ref):
+    """Other ways the timetables write a live feed's route name (the same rules as display_route_name)."""
+    ref = (line_ref or "").strip()
+    out = set(ROUTE_BRAND_NAMES.get(ref.lower(), ()))
+    if _re.fullmatch(r"\d\d", ref):
+        out.add(f"{ref[0]}.{ref[1]}")  # trentbarton 93 = 9.3, 61 = 6.1
+    if "-" in ref:
+        out.add(ref.replace("-", ""))  # MAS-101 = MAS101
+    m = _re.fullmatch(r"[A-Za-z]{3,}(\d+)", ref)
+    if m:
+        out.add(m.group(1))  # LichCirc32 = 32
+    out.discard(ref)
+    return out
+
+
+def display_route_name(feed, line):
+    """The service's own route name when the live feed's name is only another way of writing it
+    ("cal" = CC, "93" = 9.3, "Golden_Tours_..." , "MAS-101", "LichCirc32" = 32), else None (keep the feed's).
+    Different routes (78A vs 78B, 407 vs 417) are never renamed."""
+    if not feed or not line or feed == line:
+        return None
+
+    def norm(x):
+        return _re.sub(r"[^0-9a-z]", "", x.lower())
+
+    if norm(feed) == norm(line):
+        return line
+    if line in ROUTE_BRAND_NAMES.get(feed.lower(), ()):
+        return line
+    m = _re.fullmatch(r"[A-Za-z]{3,}(\d+)", feed)
+    if m and m.group(1) == line:
+        return line
+    return None
+
+
+def _same_route(route_name, journey):
+    """Is this ping's route (as the feed writes it) the route of this journey (which may have been relabelled)?"""
+    if route_name == journey.route_name:
+        return True
+    service = journey.service if journey.service_id else None
+    return bool(service) and display_route_name(route_name, service.line_name) == journey.route_name
 
 
 class Command(ImportLiveVehiclesCommand):
@@ -438,18 +497,18 @@ class Command(ImportLiveVehiclesCommand):
                 datetime = self.get_datetime(item)
                 THREE_HOURS = timedelta(hours=3)
                 if (
-                    route_name == latest_journey.route_name
+                    _same_route(route_name, latest_journey)
                     and (journey_code if operator_ref == "TFLO" else journey_ref) == latest_journey.code
                 ):
                     if datetime - latest_journey.datetime < THREE_HOURS:
                         journey = latest_journey
                 else:
-                    journey = journeys.filter(
-                        route_name=route_name,
+                    candidates = journeys.filter(
                         code=journey_ref,
                         date=timezone.localdate(datetime),
                         datetime__gt=datetime - THREE_HOURS,
-                    ).last()
+                    ).select_related("service").order_by("id")
+                    journey = next((j for j in reversed(list(candidates)) if _same_route(route_name, j)), None)
 
         if not journey:
             journey = VehicleJourney(
@@ -485,6 +544,10 @@ class Command(ImportLiveVehiclesCommand):
             journey.service = self.get_service(
                 operators, item, route_name, vehicle.operator_id
             )
+            # same route, written differently in the feed (trentbarton "cal" = CC): show the timetable's name
+            if journey.service and journey.route_name == route_name:
+                if nice := display_route_name(route_name, journey.service.line_name):
+                    journey.route_name = nice
 
             if not operators and journey.service and journey.service.operator.all():
                 # create new OperatorCode

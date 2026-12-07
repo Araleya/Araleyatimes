@@ -1,4 +1,6 @@
 import datetime
+from django.db.models.functions import NullIf as NullIf
+from django.db.models import Value as Value
 from ciso8601 import parse_datetime
 import json
 import logging
@@ -743,10 +745,7 @@ def journeys_list(request, journeys, service=None, vehicle=None) -> dict:
             trips = [journey.trip for journey in journeys if journey.trip]
             if trips:
                 last_trip = trips[-1]
-                if last_trip.block and (
-                    last_trip.route and last_trip.route.source_id == 7
-                    or all(trip.block == last_trip.block for trip in trips[-2:-1])
-                ):
+                if last_trip.block:  # follow the block the bus is on now, even if it changed board earlier today
                     context["predictions"] = (
                         get_other_trips_in_block(
                             last_trip,
@@ -756,8 +755,9 @@ def journeys_list(request, journeys, service=None, vehicle=None) -> dict:
                             start__gte=last_trip.end,
                         )
                         .annotate(
+                            # blank headsign counts as none, so the destination town / stop shows instead
                             destination_name=Coalesce(
-                                "headsign",
+                                NullIf("headsign", Value("")),
                                 "destination__locality__name",
                                 "destination__common_name",
                             ),
