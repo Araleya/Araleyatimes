@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "email_obfuscator",
     "api",
     "photos",
+    "rides",
     "rest_framework",
     "django_filters",
     "simple_history",
@@ -364,3 +365,5 @@ SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 AUTHENTICATION_BACKENDS = ['accounts.backends.UsernameOrEmailBackend']
+
+RIDES_API_KEY = os.environ.get("RIDES_API_KEY", "")
