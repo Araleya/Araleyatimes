@@ -40,13 +40,20 @@
     {% endif %}
 
     {% for key, value in vehicle.data_get %}
-        {% if value %}
+        {% if value and key != "Ridden on" %}
             <div>
                 <dt>{{ key }}</dt>
                 <dd>{{ value }}</dd>
             </div>
         {% endif %}
     {% endfor %}
+
+    {% if vehicle.ridden_on %}
+        <div>
+            <dt>Ridden on</dt>
+            <dd>{{ vehicle.ridden_on|slice:":10" }}{% if vehicle.ridden_on|length > 10 %}<br>on Route {{ vehicle.ridden_on|slice:"20:" }}{% endif %}</dd>
+        </div>
+    {% endif %}
 
     {% if vehicle.name %}
         <div>
@@ -79,3 +86,4 @@
         {% endif %}
     </ul>
 {% endwith %}
+

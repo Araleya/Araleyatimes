@@ -52,7 +52,6 @@
             <th scope="col">Livery</th>
             {% if branding_column %}<th scope="col">Branding</th>{% endif %}
             <th scope="col">Type</th>
-            {% if name_column %}<th scope="col" class="trivia">Name</th>{% endif %}
             {% if notes_column %}<th scope="col" class="trivia">Notes</th>{% endif %}
             {% if garage_column %}<th scope="col" class="trivia">Garage</th>{% endif %}
             {% for col in columns %}<th scope="col" class="trivia">{{ col }}</th>{% endfor %}
@@ -95,10 +94,9 @@
                 </td>
                 {% if branding_column %}<td>{% if vehicle.branding and vehicle.livery_name %}{{ vehicle.branding }}{% endif %}</td>{% endif %}
                 <td>{% if vehicle.is_spare_ticket_machine %}{{ vehicle.notes }}{% else %}{{ vehicle.vehicle_type_name|default:"" }}{% endif %}</td>
-                {% if name_column %}<td class="trivia">{{ vehicle.name }}</td>{% endif %}
                 {% if notes_column %}<td class="trivia">{% if not vehicle.is_spare_ticket_machine %}{{ vehicle.notes }}{% endif %}</td>{% endif %}
                 {% if garage_column %}<td class="trivia">{{ vehicle.garage_name|default:'' }}{% if vehicle.data.garage_locked %} ★{% endif %}</td>{% endif %}
-                {% for value in vehicle.column_values %}<td class="trivia">{{ value }}</td>{% endfor %}
+                {% for value in vehicle.column_values %}<td class="trivia">{% if " on Route " in value %}{{ value|slice:":10" }}{% else %}{{ value }}{% endif %}</td>{% endfor %}
                 {% if parent %}<td>{{ vehicle.operator_name }}</td>{% endif %}
                 <td class="action-cell">{{ vehicle.get_flickr_link }}</td>
                 {% if vehicle.is_editable and request.user.is_authenticated %}
@@ -123,6 +121,28 @@ document.querySelectorAll('.fleet tbody tr').forEach(function(row) {
             link.click();
         });
     }
+});
+</script>
+<script>
+/* Middle-click or Ctrl/Cmd+click anywhere on a row opens the vehicle in a new tab */
+document.querySelectorAll('.fleet tbody tr').forEach(function(row) {
+    var link = row.querySelector('td.tabular a') || row.querySelector('td a');
+    if (!link) return;
+    function openNewTab(e) {
+        if (e.target.closest('a, button, input')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        window.open(link.href, '_blank');
+    }
+    row.addEventListener('mousedown', function(e) {
+        if (e.button === 1 && !e.target.closest('a')) e.preventDefault();
+    });
+    row.addEventListener('auxclick', function(e) {
+        if (e.button === 1) openNewTab(e);
+    });
+    row.addEventListener('click', function(e) {
+        if (e.ctrlKey || e.metaKey) openNewTab(e);
+    }, true);
 });
 </script>
 {% endif %}

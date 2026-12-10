@@ -2658,3 +2658,15 @@ body.redesign-v2.vehicle-detail-page .contact-details dd:has(.livery) {
         color: #ff8db5 !important;
     }
 }
+
+/* Vehicle list: keep every cell level with the top line when a row wraps */
+body.vehicle-list-page.redesign-v2 table.fleet td,
+body.vehicle-list-page.redesign-v2 table.fleet td.livery-cell {
+    vertical-align: top !important;
+}
+
+
+/* Vehicle list: less side padding so the table has more room */
+body.redesign-v2.vehicle-list-page main {
+    padding: 0 12px !important;
+}
