@@ -101,8 +101,62 @@ class DuplicateVehicleFilter(admin.SimpleListFilter):
         return queryset
 
 
+class RiddenVehicleAdminForm(ModelForm):
+    from django import forms as _f
+    ridden_date = _f.DateField(required=False, label="Ridden date", widget=_f.DateInput(attrs={"type": "date"}))
+    ridden_route = _f.CharField(required=False, label="Ridden route", help_text="Route number only, e.g. 467. Clear both ridden fields to mark the bus as not ridden.")
+    del _f
+
+    def __init__(self, *args, **kwargs):
+        from datetime import datetime
+        super().__init__(*args, **kwargs)
+        val = (self.instance.data or {}).get("Ridden on") if self.instance.pk else None
+        if val:
+            parts = val.split(" on Route ", 1)
+            try:
+                self.fields["ridden_date"].initial = datetime.strptime(parts[0], "%d/%m/%Y").date()
+            except ValueError:
+                pass
+            if len(parts) == 2:
+                self.fields["ridden_route"].initial = parts[1]
+
+    def clean(self):
+        cleaned = super().clean()
+        if (cleaned.get("ridden_route") or "").strip() and not cleaned.get("ridden_date"):
+            self.add_error("ridden_date", "Add a date, or clear the route too.")
+        return cleaned
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        if self.add_prefix("ridden_date") not in self.data:
+            if commit:
+                obj.save()
+                self.save_m2m()
+            return obj
+        data = dict(obj.data or {})
+        d = self.cleaned_data.get("ridden_date")
+        r = (self.cleaned_data.get("ridden_route") or "").strip()
+        if d:
+            data["Ridden on"] = d.strftime("%d/%m/%Y") + (f" on Route {r}" if r else "")
+        else:
+            data.pop("Ridden on", None)
+        obj.data = data or None
+        if commit:
+            obj.save()
+            self.save_m2m()
+        return obj
+
+
 @admin.register(models.Vehicle)
 class VehicleAdmin(admin.ModelAdmin):
+    form = RiddenVehicleAdminForm
+
+    def get_fields(self, request, obj=None):
+        fields = [f for f in super().get_fields(request, obj) if f not in ("ridden_date", "ridden_route")]
+        if request.user.id == 1:
+            fields += ["ridden_date", "ridden_route"]
+        return fields
+
     list_display = (
         "code",
         "fleet_number",

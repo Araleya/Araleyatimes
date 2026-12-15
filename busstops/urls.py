@@ -1,3 +1,4 @@
+from busstops.planner_lateness import planner_lateness as planner_lateness_view
 from django.apps import apps
 from django.contrib.sitemaps.views import index, sitemap
 from django.urls import include, path, re_path
@@ -27,6 +28,7 @@ urlpatterns = [
     path("version", views.version),
     path("api/london-route/", views.london_route_checker),
     path("api/update-vehicle-livery/", views.update_vehicle_livery),
+    path("api/mark-ridden/", views.mark_vehicle_ridden),
     path("contact", views.contact, name="contact"),
     path(
         "cookies",
@@ -147,3 +149,5 @@ if apps.is_installed("debug_toolbar"):
     ]
 
 urlpatterns += [path("api/planner/search/", planner_views.planner_search)]
+
+urlpatterns.append(path("api/planner/lateness/", planner_lateness_view))

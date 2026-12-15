@@ -1569,12 +1569,24 @@ def mark_london_done(request, slug):
     from django.shortcuts import get_object_or_404, redirect
     from django.http import HttpResponseForbidden
     from vehicles.models import Vehicle, Livery
-    if not request.user.is_authenticated:
-        return HttpResponseForbidden('Login required')
+    if request.user.id != 1:
+        return HttpResponseForbidden('Not allowed')
     vehicle = get_object_or_404(Vehicle, slug=slug)
     livery = Livery.objects.get(id=4140)
     vehicle.livery = livery
-    vehicle.save(update_fields=["livery"])
+    fields = ["livery"]
+    data = vehicle.data or {}
+    if not data.get("Ridden on"):
+        from django.utils import timezone
+        today = timezone.localdate()
+        route = ""
+        j = vehicle.latest_journey
+        if j and timezone.localtime(j.datetime).date() == today:
+            route = j.route_name or ""
+        data["Ridden on"] = today.strftime("%d/%m/%Y") + (f" on Route {route}" if route else "")
+        vehicle.data = data
+        fields.append("data")
+    vehicle.save(update_fields=fields)
     return redirect(vehicle.get_absolute_url())
 
 

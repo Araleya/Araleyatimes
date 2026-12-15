@@ -385,6 +385,10 @@ class Vehicle(models.Model):
     def get_reg(self):
         return format_reg(self.reg)
 
+    @property
+    def ridden_on(self):
+        return (self.data or {}).get("Ridden on")
+
     def data_get(self, key=None):
         if not key:
             if self.data:

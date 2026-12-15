@@ -217,7 +217,7 @@ def csrf_failure(request, reason=""):
 def robots_txt(request):
     "robots.txt"
 
-    if request.get_host() == "bustimes.org":  # live site
+    if request.get_host() in ("bustimes.org", "araleyatimes.net", "www.araleyatimes.net"):  # live sites
         content = """User-agent: *
 Disallow: /trips/
 Disallow: /api/
@@ -1978,3 +1978,48 @@ def services_by_place(request):
         })
     results.sort(key=lambda x: (x['line_name'].zfill(5)))
     return JsonResponse({'results': results})
+
+
+RIDDEN_KEY = "Ridden on"
+
+
+@csrf_exempt
+def mark_vehicle_ridden(request):
+    import hmac, json
+    from datetime import datetime
+    from pathlib import Path
+    from django.conf import settings
+    from django.middleware.csrf import CsrfViewMiddleware
+    from django.utils import timezone
+    from vehicles.models import Vehicle
+    if request.method != "POST":
+        return JsonResponse({"error": "POST only"}, status=405)
+    if request.user.id == 1:
+        if CsrfViewMiddleware(lambda r: None).process_view(request, None, (), {}):
+            return JsonResponse({"error": "CSRF failed"}, status=403)
+    try:
+        body = json.loads(request.body or "{}")
+        qs = Vehicle.objects.all()
+        if body.get("id"):
+            v = qs.filter(id=body["id"]).first()
+        elif body.get("reg"):
+            v = qs.filter(reg=body["reg"].replace(" ", "").upper()).first()
+        else:
+            v = None
+        if not v:
+            return JsonResponse({"error": "Vehicle not found"}, status=404)
+        data = v.data or {}
+        if data.get(RIDDEN_KEY):
+            return JsonResponse({"ok": True, "already": True, "fleet": v.fleet_code, "reg": v.reg, "ridden": data[RIDDEN_KEY]})
+        d = body.get("date")
+        d = datetime.strptime(d, "%Y-%m-%d").date() if d else timezone.localdate()
+        route = (body.get("route") or "").strip()
+        j = v.latest_journey
+        if not route and j and timezone.localtime(j.datetime).date() == d:
+            route = j.route_name or ""
+        data[RIDDEN_KEY] = d.strftime("%d/%m/%Y") + (f" on Route {route}" if route else "")
+        v.data = data
+        v.save(update_fields=["data"])
+        return JsonResponse({"ok": True, "fleet": v.fleet_code, "reg": v.reg, "ridden": data[RIDDEN_KEY]})
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)

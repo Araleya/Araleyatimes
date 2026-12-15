@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 
 from django.conf import settings
 from django.http import JsonResponse
@@ -55,6 +56,7 @@ def add_ride(request):
         ),
     )
     ride.refresh_from_db()
+    sync_ridden_on(vehicle)
     return JsonResponse({"created": created, "ride": _ride_json(ride)})
 
 
@@ -75,5 +77,37 @@ def list_rides(request):
 def delete_ride(request, ride_id):
     if not _authorised(request):
         return _forbidden()
-    deleted, _ = Ride.objects.filter(id=ride_id).delete()
-    return JsonResponse({"deleted": bool(deleted)})
+    ride = Ride.objects.filter(id=ride_id).select_related("vehicle").first()
+    if not ride:
+        return JsonResponse({"deleted": False})
+    vehicle, text = ride.vehicle, _ridden_text(ride)
+    ride.delete()
+    sync_ridden_on(vehicle, removed_text=text)
+    return JsonResponse({"deleted": True})
+
+
+def _ridden_text(ride):
+    return f"{ride.date:%d/%m/%Y}" + (f" on Route {ride.route_name}" if ride.route_name else "")
+
+
+def sync_ridden_on(vehicle, removed_text=None):
+    """Keep the vehicle's 'Ridden on' field at its earliest logged ride."""
+    if vehicle is None:
+        return
+    old = dict(vehicle.data or {})
+    data = dict(old)
+    current = data.get("Ridden on")
+    if removed_text and current == removed_text:
+        current = None
+        data.pop("Ridden on", None)
+    first = Ride.objects.filter(vehicle=vehicle).order_by("date", "time").first()
+    if first:
+        try:
+            cur_date = datetime.strptime(current[:10], "%d/%m/%Y").date() if current else None
+        except ValueError:
+            cur_date = None
+        if cur_date is None or first.date < cur_date:
+            data["Ridden on"] = _ridden_text(first)
+    if data != old:
+        vehicle.data = data or None
+        vehicle.save(update_fields=["data"])
