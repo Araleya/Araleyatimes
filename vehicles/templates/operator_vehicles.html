@@ -28,12 +28,10 @@
 
 <p class="fleet-disclaimer">This is not a complete fleet list &mdash; it's a list of {% firstof parent object %} ticket machine codes, which are used to track each vehicle. IDs may not match the correct vehicle, and not every journey is recorded.{% if garage_column %} Garage allocations are estimated from timetable data or added manually.{% endif %}</p>
 {% if features_column %}<p class="fleet-disclaimer">Click on a vehicle to see its special features.</p>{% endif %}
-{% if object.group %}
-    <p>There’s also <a href="{{ object.group.get_absolute_url }}">a list of all {{ object.group }} vehicles</a>.</p>
-{% endif %}
 
 {% if not parent %}
     <ul class="admin-links">
+        {% if object.group %}<li><a href="{{ object.group.get_absolute_url }}">All {{ object.group }} vehicles</a></li>{% endif %}
         <li><a href="/vehicles/edits?operator={{ object.noc }}&status=approved">Recent changes</a></li>
         {% if request.user.trusted %}
             <li><a href="{% url 'admin:vehicles_vehicle_changelist' %}?operator={{ object.noc }}">Admin Vehicles</a></li>

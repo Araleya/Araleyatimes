@@ -68,11 +68,29 @@
     </div>
     {% endif %}
 
-    {% if tracking or "London Red" in vehicle.livery.name %}
+    {% if tracking or "London Red" in vehicle.livery.name or request.user.id == 1 %}
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:1em">
         {% if tracking %}<a href="{{ tracking }}" class="button">Track this bus</a>{% endif %}
-        {% if request.user.is_authenticated and "London Red" in vehicle.livery.name %}<form method="post" action="{% url 'vehicle_mark_done' vehicle.slug %}" style="margin:0">{% csrf_token %}<button type="submit" class="button">Mark as Done</button></form>{% endif %}
+        {% if request.user.id == 1 and "London Red" in vehicle.livery.name %}<form method="post" action="{% url 'vehicle_mark_done' vehicle.slug %}" style="margin:0">{% csrf_token %}<button type="submit" class="button">Mark as Done</button></form>{% endif %}
+        {% if request.user.id == 1 and not vehicle.ridden_on %}{% if "London Red" in vehicle.livery.name %}{% else %}<button type="button" class="button" id="mark-ridden">Mark ridden</button>{% endif %}{% endif %}
         </div>
+    {% endif %}
+    {% if request.user.id == 1 and not vehicle.ridden_on %}
+    <script>
+    (document.getElementById("mark-ridden") || {addEventListener: function () {}}).addEventListener("click", function () {
+        var b = this;
+        b.disabled = true;
+        b.textContent = "Saving…";
+        fetch("/api/mark-ridden/", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {"Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}"},
+            body: JSON.stringify({id: {{ vehicle.id }}})
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            if (d.ok) { location.reload(); } else { b.disabled = false; b.textContent = d.error || "Failed"; }
+        }).catch(function () { b.disabled = false; b.textContent = "Failed"; });
+    });
+    </script>
     {% endif %}
 {% else %}
     <h1>{{ object }}</h1>

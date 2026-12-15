@@ -2561,6 +2561,19 @@ body.redesign-v2.vehicle-detail-page #journeys table tr.prediction-hover td:has(
 body.redesign-v2.vehicle-detail-page #journeys table tr.prediction-hover td a {
     color: #ff8db5 !important;
 }
+body.redesign-v2.vehicle-detail-page #journeys tbody tr.prediction td a:active {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #ff8db5 !important;
+}
+body.redesign-v2.vehicle-detail-page #journeys tbody tr.prediction .prediction-blank {
+    background: transparent !important;
+}
+body.redesign-v2.vehicle-detail-page #journeys tbody tr,
+body.redesign-v2.vehicle-detail-page #journeys tbody td,
+body.redesign-v2.vehicle-detail-page #journeys tbody a {
+    -webkit-tap-highlight-color: transparent !important;
+}
 
 /* Day offset +1 — prevent shifting time alignment */
 body.redesign-v2.vehicle-detail-page #journeys .day-offset {
@@ -2669,4 +2682,9 @@ body.vehicle-list-page.redesign-v2 table.fleet td.livery-cell {
 /* Vehicle list: less side padding so the table has more room */
 body.redesign-v2.vehicle-list-page main {
     padding: 0 12px !important;
+}
+
+/* Map overlay must sit above sticky-hovered journey rows on mobile */
+body.redesign-v2.vehicle-detail-page .service-map {
+    z-index: 1000 !important;
 }
