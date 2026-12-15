@@ -1,0 +1,1 @@
+{% if f %}<div class="ev-field{% if f.errors %} ev-has-error{% endif %}">{% if label %}<label for="{{ f.id_for_label }}">{{ label }}:</label>{% else %}{{ f.label_tag }}{% endif %}{{ f }}{% if help %}<span class="helptext">{{ help }}</span>{% elif f.help_text %}<span class="helptext">{{ f.help_text|safe }}</span>{% endif %}{{ f.errors }}</div>{% endif %}

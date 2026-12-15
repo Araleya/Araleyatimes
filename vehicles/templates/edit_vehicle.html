@@ -8,7 +8,7 @@
     {% endif %}
 {% endblock head %}
 
-{% block bodyclass %}narrow{% endblock %}
+{% block bodyclass %}narrow{% if request.COOKIES.at_mode != 'classic' %} redesign-v2 vehicle-edit-page{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -31,6 +31,7 @@
         {% include 'vehicle_revisions.html' with revisions=pending_edits %}
     {% endif %}
 
+{% if request.COOKIES.at_mode == "classic" %}
     <h1>Edit vehicle details</h1>
 
     <p>
@@ -40,23 +41,72 @@
         {% endif %}
         <code>{{ vehicle.code }}</code>
     </p>
+{% else %}
+    <div class="ev-header">
+        <div class="ev-title">
+            <span class="ev-eyebrow">Editing vehicle</span>
+            <h1>{% if vehicle.fleet_code or vehicle.fleet_number %}{% firstof vehicle.fleet_code vehicle.fleet_number %}{% else %}{{ vehicle.code }}{% endif %}{% if vehicle.reg %} <span class="reg">{{ vehicle.get_reg }}</span>{% endif %}</h1>
+            {% if vehicle.operator %}<span class="ev-op">{{ vehicle.operator }}</span>{% endif %}
+            <span class="ev-code">Ticket machine code: {% if vehicle_unique_id and vehicle_unique_id != vehicle.code %}{{ vehicle_unique_id }} / {% endif %}{{ vehicle.code }}</span>
+        </div>
+        <nav class="ev-nav">{% if previous %}<a href="{{ previous.get_edit_url }}">&larr; {{ previous }}</a>{% endif %}{% if next %}<a href="{{ next.get_edit_url }}">{{ next }} &rarr;</a>{% endif %}</nav>
+    </div>
+{% endif %}
 
     <form action="{{ vehicle.get_edit_url }}" method="POST">
         <div class="edit-vehicle">
-            {{ form.as_p }}
+{% if request.COOKIES.at_mode == "classic" %}{{ form.as_p }}{% else %}{{ form.non_field_errors }}
+<section class="ev-card ev-identity"><h2>Identity</h2><div class="ev-grid">{% include "_edit_field.html" with f=form.fleet_number %}{% include "_edit_field.html" with f=form.reg %}{% include "_edit_field.html" with f=form.previous_reg %}{% include "_edit_field.html" with f=form.name %}</div></section>
+<section class="ev-card ev-operator"><h2>Operator &amp; type</h2><div class="ev-grid">{% include "_edit_field.html" with f=form.operator %}{% include "_edit_field.html" with f=form.vehicle_type %}{% include "_edit_field.html" with f=form.garage %}{% include "_edit_field.html" with f=form.garage_locked %}</div></section>
+<section class="ev-card ev-livery"><h2>Livery</h2><div class="ev-grid">{% include "_edit_field.html" with f=form.colours %}{% include "_edit_field.html" with f=form.other_colour %}{% include "_edit_field.html" with f=form.branding label="Branding" %}</div></section>
+<section class="ev-card ev-features"><h2>Features</h2><div class="ev-grid">{% include "_edit_field.html" with f=form.features %}</div></section>
+<section class="ev-card ev-status"><h2>Status</h2><div class="ev-grid">{% include "_edit_field.html" with f=form.withdrawn help="Bus has been withdrawn" %}{% include "_edit_field.html" with f=form.spare_ticket_machine %}</div></section>
+<div hidden>{% include "_edit_field.html" with f=form.notes %}{% include "_edit_field.html" with f=form.summary %}</div>
+{% endif %}
         </div>
 
         <script async src="https://imgbb.com/upload.js" data-auto-insert="viewer-links"></script>
 
         {% csrf_token %}
 
-        <input type="submit" value="Save changes">
+        <div class="ev-actions">
+        <input type="submit" value="Save changes" class="ev-save">
         {% if vehicle.operator_id == "ABLO" or vehicle.operator_id == "ARRI" or vehicle.operator_id == "AVLO" or vehicle.operator_id == "BTRI" or vehicle.operator_id == "DLBU" or vehicle.operator_id == "ELBG" or vehicle.operator_id == "FLON" or vehicle.operator_id == "LGEN" or vehicle.operator_id == "LONC" or vehicle.operator_id == "MBGA" or vehicle.operator_id == "MTLN" or vehicle.operator_id == "UNOL" or vehicle.operator_id == "TFLO" %}
-        <input type="submit" value="Withdraw" formaction="/vehicles/{{ vehicle.slug }}/withdraw" formmethod="get" >
+        <input type="submit" value="Withdraw" class="ev-withdraw" formaction="/vehicles/{{ vehicle.slug }}/withdraw" formmethod="get" >
         {% endif %}
+        </div>
     </form>
 
     {{ form.media }}
+{% if request.COOKIES.at_mode != "classic" %}<script>
+window.addEventListener('load', function () {
+  var $ = window.jQuery;
+  var sel = document.getElementById('id_colours');
+  if (sel) {
+    var field = sel.closest('.ev-field'), help = field.querySelector('.helptext');
+    var pf = document.createElement('div'); pf.className = 'ev-field ev-preview-field';
+    pf.innerHTML = '<span class="ev-label">Preview</span><div class="ev-preview"></div>';
+    field.after(pf);
+    if (help) { help.classList.add('ev-note'); pf.after(help); }
+    var box = pf.querySelector('.ev-preview');
+    function update() {
+      var sw = field.querySelector('.select2-selection__rendered .livery');
+      box.innerHTML = sw ? sw.outerHTML : 'No livery set';
+      box.classList.toggle('ev-empty', !sw);
+    }
+    update(); if ($) $(sel).on('change', update);
+  }
+  var oc = document.getElementById('id_other_colour');
+  if (oc) {
+    var chips = document.createElement('div'); chips.className = 'ev-chips'; oc.after(chips);
+    function draw() {
+      var m = oc.value.match(/#[0-9a-f]{3,8}\b/gi) || [];
+      chips.innerHTML = m.map(function (c) { return '<span style="background:' + c + '"></span>'; }).join('');
+    }
+    draw(); oc.addEventListener('input', draw);
+  }
+});
+</script>{% endif %}
 <style>
 #garage-dropdown {
     position: absolute;
