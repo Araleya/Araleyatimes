@@ -61,6 +61,7 @@ function Row({
   first = false,
   last = false,
   skipActualCell = false,
+  actualColumn = true,
 }: {
   stop: TripTime;
   onMouseEnter?: (stop: TripTime) => void;
@@ -72,6 +73,7 @@ function Row({
   first: boolean;
   last: boolean;
   skipActualCell?: boolean;
+  actualColumn?: boolean;
 }) {
   const handleMouseEnter = React.useCallback(() => {
     if (onMouseEnter) {
@@ -134,7 +136,7 @@ function Row({
   }
   if (actual) {
     actual = <td rowSpan={actualRowSpan}>{actual}</td>;
-  } else if (!skipActualCell) {
+  } else if (actualColumn && !skipActualCell) {
     actual = <td rowSpan={actualRowSpan}></td>;
   }
 
@@ -179,7 +181,7 @@ function Row({
       {rowSpan ? (
         <tr className={className}>
           <td>{stop.aimed_departure_time}</td>
-          {skipActualCell ? <td className="split-empty-actual"></td> : null}
+          {skipActualCell && actualColumn ? <td className="split-empty-actual"></td> : null}
         </tr>
       ) : null}
     </React.Fragment>
@@ -299,6 +301,7 @@ const TripTimetable = React.memo(function TripTimetable({
                   first={i === 0 && !earlierStops}
                   last={i === indexOfLastRow}
                   skipActualCell={skip}
+                  actualColumn={!!actualColumn}
                 />
               );
             });

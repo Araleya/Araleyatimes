@@ -356,6 +356,24 @@ function TripSidebar(props: {
 }) {
   let className = "trip-timetable map-sidebar";
 
+  // Live trip: also load the bus's journey so passed stops get actual times
+  const journeyId = props.vehicle?.journey_id;
+  const [journey, setJourney] = React.useState<VehicleJourney>();
+  React.useEffect(() => {
+    setJourney(undefined);
+  }, [journeyId]);
+  React.useEffect(() => {
+    if (journeyId) {
+      fetchJson(`journeys/${journeyId}.json`).then((j) => {
+        if (j && j.stops) setJourney(j);
+      });
+    }
+  }, [journeyId, props.vehicle?.datetime]);
+  const historyTrip = React.useMemo(() => {
+    const h = journey ? tripFromJourney(journey) : undefined;
+    return h && h.times?.length ? h : undefined;
+  }, [journey]);
+
   const trip = props.trip;
 
   if (!trip) {
@@ -391,7 +409,7 @@ function TripSidebar(props: {
         </ul>
       ) : null}
       <TripTimetable
-        trip={trip}
+        trip={historyTrip || trip}
         vehicle={props.vehicle}
         highlightedStop={props.highlightedStop}
       />
