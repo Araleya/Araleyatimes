@@ -2154,15 +2154,19 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar {
     padding-top: 10px !important;
     background: #0c0c16 !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable table {
+body.redesign-v2.vehicle-detail-page .trip-timetable table,
+body.redesign-v2.big-map-page .trip-timetable table {
     table-layout: auto !important;
     width: auto !important;
 }
 body.redesign-v2.vehicle-detail-page .trip-timetable td,
-body.redesign-v2.vehicle-detail-page .trip-timetable th {
+body.redesign-v2.vehicle-detail-page .trip-timetable th,
+body.redesign-v2.big-map-page .trip-timetable td,
+body.redesign-v2.big-map-page .trip-timetable th {
     padding: 8px 4px !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable thead th {
+body.redesign-v2.vehicle-detail-page .trip-timetable thead th,
+body.redesign-v2.big-map-page .trip-timetable thead th {
     white-space: nowrap !important;
     background: #1a1a2c !important;
     border: 1px solid #2a2a40 !important;
@@ -2172,26 +2176,32 @@ body.redesign-v2.vehicle-detail-page .trip-timetable thead th {
     letter-spacing: 0.5px !important;
     font-weight: 600 !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable .stop-name {
+body.redesign-v2.vehicle-detail-page .trip-timetable .stop-name,
+body.redesign-v2.big-map-page .trip-timetable .stop-name {
     width: 220px !important;
     max-width: 220px !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable .stop-name a {
+body.redesign-v2.vehicle-detail-page .trip-timetable .stop-name a,
+body.redesign-v2.big-map-page .trip-timetable .stop-name a {
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     padding: 4px 0 4px 0 !important;
     margin: -4px -4px -4px 0 !important;
 }
 body.redesign-v2.vehicle-detail-page .trip-timetable th:not(:first-child),
-body.redesign-v2.vehicle-detail-page .trip-timetable td:not(.stop-name) {
+body.redesign-v2.vehicle-detail-page .trip-timetable td:not(.stop-name),
+body.redesign-v2.big-map-page .trip-timetable th:not(:first-child),
+body.redesign-v2.big-map-page .trip-timetable td:not(.stop-name) {
     width: 1px !important;
     white-space: nowrap !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:not(.minor) td a {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:not(.minor) td a,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody tr:not(.minor) td a {
     color: #ff9dc0 !important;
     font-weight: 700 !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable-bar {
+body.redesign-v2.vehicle-detail-page .trip-timetable-bar,
+body.redesign-v2.big-map-page .trip-timetable-bar {
 }
 
 /* === Vehicle detail — map panel === */
@@ -2209,16 +2219,20 @@ body.redesign-v2.vehicle-detail-page #journeys a:hover {
 }
 
 /* Vehicle detail — map sidebar alignment fixes */
-body.redesign-v2.vehicle-detail-page .trip-timetable thead th {
+body.redesign-v2.vehicle-detail-page .trip-timetable thead th,
+body.redesign-v2.big-map-page .trip-timetable thead th {
     text-align: center !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable td:not(.stop-name) {
+body.redesign-v2.vehicle-detail-page .trip-timetable td:not(.stop-name),
+body.redesign-v2.big-map-page .trip-timetable td:not(.stop-name) {
     text-align: center !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable .stop-name {
+body.redesign-v2.vehicle-detail-page .trip-timetable .stop-name,
+body.redesign-v2.big-map-page .trip-timetable .stop-name {
     text-align: center !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable thead th:first-child {
+body.redesign-v2.vehicle-detail-page .trip-timetable thead th:first-child,
+body.redesign-v2.big-map-page .trip-timetable thead th:first-child {
     text-align: center !important;
 }
 
@@ -2227,27 +2241,34 @@ body.redesign-v2.vehicle-detail-page .trip-timetable thead th:first-child {
 
 
 /* Vehicle detail — map sidebar hover (1px consistent) */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody tr {
     cursor: pointer !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual) {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual),
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual) {
     background: rgba(255,107,157,0.06) !important;
     box-shadow: inset 0 1px 0 #ff6b9d, inset 0 -1px 0 #ff6b9d !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual):first-child {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual):first-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual):first-child {
     box-shadow: inset 1px 0 0 #ff6b9d, inset 0 1px 0 #ff6b9d, inset 0 -1px 0 #ff6b9d !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual):last-child {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual):last-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody tr:hover td:not([rowspan]):not(.rs-below-border):not(.split-empty-actual):last-child {
     box-shadow: inset -1px 0 0 #ff6b9d, inset 0 1px 0 #ff6b9d, inset 0 -1px 0 #ff6b9d !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.rs-highlight {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.rs-highlight,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody td.rs-highlight {
     background: rgba(255,107,157,0.06) !important;
     box-shadow: inset 0 1px 0 #ff6b9d, inset 0 -1px 0 #ff6b9d !important; border-right: 1px solid #ff6b9d !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.rs-below-border {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.rs-below-border,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody td.rs-below-border {
     position: relative !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.rs-below-border::after {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.rs-below-border::after,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody td.rs-below-border::after {
     content: "" !important;
     position: absolute !important;
     right: -1px !important;
@@ -2259,34 +2280,44 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.rs-bel
 }
 
 /* Vehicle detail — sidebar right padding for shadow */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar {
     padding-right: 4px !important;
 }
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar,
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table,
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar table,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody {
 }
 
 /* Vehicle detail — center show previous stops */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead th:first-child {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead th:first-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar thead th:first-child {
     text-align: center !important;
 }
 
 /* Vehicle detail — center show previous stops label */
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar label,
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead label,
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th label {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th label,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar label,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar thead label,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar th label {
     text-align: center !important;
     
 }
 
 /* Vehicle detail — center the th containing show previous stops */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead th:has(label) {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead th:has(label),
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar thead th:has(label) {
     text-align: center !important;
 }
 
 /* Vehicle detail — center show previous stops label (outside table) */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar > label {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar > label,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar > label {
     text-align: center !important;
     display: block !important;
     max-width: 220px !important;
@@ -2294,14 +2325,16 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar > label {
 }
 
 /* Vehicle detail — show previous stops checkbox align and pink */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th.stop-name label {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th.stop-name label,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar th.stop-name label {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 6px !important;
     color: #8a86a0 !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th.stop-name label input[type="checkbox"] {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th.stop-name label input[type="checkbox"],
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar th.stop-name label input[type="checkbox"] {
     accent-color: #ff6b9d !important;
 }
 
@@ -2331,7 +2364,8 @@ body.redesign-v2.vehicle-detail-page .service-map > .map-button:hover {
 }
 
 /* Vehicle detail — cloned close map button in sidebar */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar > .map-button-clone {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar > .map-button-clone,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar > .map-button-clone {
     background: #1a1a2c !important;
     border: 1px solid #2a2a40 !important;
     border-radius: 8px !important;
@@ -2348,7 +2382,8 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar > .map-button-c
     box-shadow: none !important;
     position: static !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar > .map-button-clone:hover {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar > .map-button-clone:hover,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar > .map-button-clone:hover {
     border-color: #ff6b9d !important;
 }
 
@@ -2397,32 +2432,41 @@ body.redesign-v2.vehicle-detail-page .map-button-sidebar:focus {
 
 /* Fix underline staying on prev/next links after click */
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a,
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .previous a,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .next a {
     text-decoration: none !important;
 }
 @media (hover: hover) {
     body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a:hover,
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:hover {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:hover,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .previous a:hover,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .next a:hover {
         text-decoration: underline !important;
     }
 }
 
 /* Compact sidebar table rows */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody td {
     padding: 5px 8px !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead th {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead th,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar thead th {
     padding: 6px 8px !important;
 }
 
 /* Give stop names more room, narrow time columns */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td:first-child {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td:first-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar td:first-child {
     width: auto !important;
     white-space: normal !important;
     word-wrap: break-word !important;
 }
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td:nth-child(2),
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td:nth-child(3) {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td:nth-child(3),
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar td:nth-child(2),
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar td:nth-child(3) {
     width: 45px !important;
     min-width: 45px !important;
     max-width: 45px !important;
@@ -2432,7 +2476,9 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td:nth-child(3)
     font-size: 14px !important;
 }
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th:nth-child(2),
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th:nth-child(3) {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th:nth-child(3),
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar th:nth-child(2),
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar th:nth-child(3) {
     width: 45px !important;
     min-width: 45px !important;
     max-width: 45px !important;
@@ -2440,19 +2486,22 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th:nth-child(3)
     padding-right: 2px !important;
     font-size: 14px !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td:first-child {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td:first-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar td:first-child {
     white-space: nowrap !important;
 }
 
 /* More space between table and scrollbar */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar {
     padding-right: 18px !important;
 }
 
 
 
 /* Center show previous stops label in header */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th.stop-name label {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th.stop-name label,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar th.stop-name label {
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
@@ -2467,7 +2516,8 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th.stop-name la
 }
 
 /* Rounded sidebar table */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar table {
     border-collapse: separate !important;
     border-spacing: 0 !important;
     border-radius: 0 !important;
@@ -2475,17 +2525,25 @@ body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table {
     overflow: visible !important;
 }
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table th,
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table td {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table td,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar table th,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar table td {
     border: 1px solid #2a2a40 !important;
 }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead tr:first-child th:first-child { border-top-left-radius: 10px !important; }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead tr:first-child th:last-child { border-top-right-radius: 10px !important; }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:last-child td:first-child { border-bottom-left-radius: 10px !important; }
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:last-child td:last-child { border-bottom-right-radius: 10px !important; }
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead tr:first-child th:first-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar thead tr:first-child th:first-child { border-top-left-radius: 10px !important; }
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar thead tr:first-child th:last-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar thead tr:first-child th:last-child { border-top-right-radius: 10px !important; }
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:last-child td:first-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody tr:last-child td:first-child { border-bottom-left-radius: 10px !important; }
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody tr:last-child td:last-child,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody tr:last-child td:last-child { border-bottom-right-radius: 10px !important; }
 
 /* Fix time column header size */
 body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th:nth-child(2),
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th:nth-child(3) {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar th:nth-child(3),
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar th:nth-child(2),
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar th:nth-child(3) {
     font-size: 12px !important;
 }
 
@@ -2502,7 +2560,8 @@ body.redesign-v2.vehicle-detail-page .maplibregl-ctrl-attrib {
 }
 
 /* Sidebar table full width */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar table {
     width: 100% !important;
 }
 
@@ -2583,12 +2642,14 @@ body.redesign-v2.vehicle-detail-page #journeys .day-offset {
 }
 
 /* Empty sidebar table cells should still show borders */
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td {
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar td,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar td {
     min-height: 1.5em;
     border: 1px solid #2a2a40 !important;
 }
 
-body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.split-empty-actual { box-shadow: none !important; background: transparent !important; border-top-color: #2a2a40 !important; }
+body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody td.split-empty-actual,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody td.split-empty-actual { box-shadow: none !important; background: transparent !important; border-top-color: #2a2a40 !important; }
 body.redesign-v2.vehicle-detail-page .contact-details dd:has(.livery) {
     display: flex !important;
     flex-direction: column-reverse !important;
@@ -2624,50 +2685,64 @@ body.redesign-v2.vehicle-detail-page .contact-details dd:has(.livery) {
         left: 0 !important;
         width: 100% !important;
     }
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar {
         width: 100% !important;
         min-width: 0 !important;
         box-sizing: border-box !important;
         padding-left: 10px !important;
         padding-right: 10px !important;
     }
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar tbody,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody {
         white-space: normal !important;
     }
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .stop-name {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .stop-name,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .stop-name {
         word-break: break-word !important;
         max-width: none !important;
         width: auto !important;
     }
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .stop-name a {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .stop-name a,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .stop-name a {
         white-space: normal !important;
         overflow: visible !important;
         text-overflow: unset !important;
     }
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar table,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar table {
         table-layout: fixed !important;
         width: 100% !important;
     }
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .stop-name {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .stop-name,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .stop-name {
         width: 50% !important;
     }
 }
 
 @media (hover: none) {
     body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a,
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .previous a,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .next a {
         -webkit-tap-highlight-color: transparent !important;
     }
     body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a:hover,
     body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:hover,
     body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a:active,
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:active {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a:active,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .previous a:hover,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .next a:hover,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .previous a:active,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .next a:active {
         background: transparent !important;
         background-color: transparent !important;
         color: #ff6b9d !important;
     }
     body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .previous a.tap-active,
-    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a.tap-active {
+    body.redesign-v2.vehicle-detail-page .trip-timetable.map-sidebar .next a.tap-active,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .previous a.tap-active,
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .next a.tap-active {
         color: #ff8db5 !important;
     }
 }
@@ -2839,3 +2914,19 @@ body.redesign-v2.vehicle-edit-page p.previous a, body.redesign-v2.vehicle-edit-p
 body.redesign-v2.vehicle-edit-page p.previous, body.redesign-v2.vehicle-edit-page p.next { margin: 24px 0 0; }
 body.redesign-v2.vehicle-edit-page .select2-results__option--selected, body.redesign-v2.vehicle-edit-page .select2-results__option[aria-selected=true] { background: transparent !important; color: #ff9dc0 !important; font-weight: 600; }
 body.redesign-v2.vehicle-edit-page .select2-results__option--highlighted.select2-results__option--selected, body.redesign-v2.vehicle-edit-page .select2-results__option--highlighted[aria-selected=true] { background: #1f1f38 !important; }
+
+/* V2.8 big map page */
+body.redesign-v2.big-map-page .site-header div { padding-left: 0 !important; }
+body.redesign-v2.big-map-page .header-map-btn { display: none !important; }
+body.redesign-v2.big-map-page .maplibregl-ctrl-attrib { display: none !important; }
+body.redesign-v2.big-map-page:not(:has(#hugemap .map-link)) .site-header li:has(a[href^="/map"]) { display: none !important; }
+body.redesign-v2.big-map-page #hugemap .map-link { display: none !important; }
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar { background: #0c0c16 !important; padding-top: 10px !important; }
+@media (min-width: 1000px) {
+    body.redesign-v2.big-map-page .trip-timetable.map-sidebar { width: 650px !important; }
+    body.redesign-v2.big-map-page .big-map.has-sidebar { left: 650px !important; }
+}
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar tbody { white-space: normal !important; }
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .stop-name { max-width: none !important; }
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar .stop-name a { white-space: normal !important; overflow: visible !important; text-overflow: unset !important; }
+body.redesign-v2.big-map-page .trip-timetable.map-sidebar a, body.redesign-v2.big-map-page .trip-timetable.map-sidebar a:hover { text-decoration: none !important; }

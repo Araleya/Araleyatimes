@@ -17,4 +17,14 @@
         <script>window.TRIP_ID = {{ object.id }};</script>
     {% endif %}
     <script src="{% static 'dist/js/app.js' %}"></script>
+    {% if request.COOKIES.at_mode != 'classic' %}<script src="{% static 'js/sidebar-hover.js' %}"></script>
+    <script>
+    (function () {
+        function fit() {
+            var h = document.querySelector('.site-header'), m = document.getElementById('hugemap');
+            if (h && m) m.style.top = h.offsetHeight + 'px';
+        }
+        fit(); window.addEventListener('resize', fit);
+    })();
+    </script>{% endif %}
 {% endblock footer %}

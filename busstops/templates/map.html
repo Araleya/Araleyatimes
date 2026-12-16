@@ -10,9 +10,9 @@
     <link rel="stylesheet" media="print" href="/liveries.{{ liveries_css_version }}.css" onload="this.onload=null;this.removeAttribute('media')">
 {% endblock head %}
 
-{% block bodyclass %}no-scroll{% endblock %}
+{% block bodyclass %}no-scroll{% if request.COOKIES.at_mode != 'classic' %} redesign-v2 big-map-page{% endif %}{% endblock %}
 
-{% block header %}
+{% block header %}{% if request.COOKIES.at_mode == 'classic' %}
    <header class="site-header">
         <a href="/" class="site-name">araleyatimes</a>
         <ul>
@@ -26,7 +26,7 @@
             <input type="submit" value="Search">
         </form>
     </header>
-{% endblock header %}
+{% else %}{{ block.super }}{% endif %}{% endblock header %}
 
 {% block breadcrumb %}{% endblock %}
 
@@ -50,4 +50,14 @@
         };
     </script>
     <script src="{% static 'dist/js/app.js' %}"></script>
+    {% if request.COOKIES.at_mode != 'classic' %}<script src="{% static 'js/sidebar-hover.js' %}"></script>{% endif %}
+    {% if request.COOKIES.at_mode != 'classic' %}<script>
+    (function () {
+        function fit() {
+            var h = document.querySelector('.site-header'), m = document.getElementById('hugemap');
+            if (h && m) m.style.top = h.offsetHeight + 'px';
+        }
+        fit(); window.addEventListener('resize', fit);
+    })();
+    </script>{% endif %}
 {% endblock footer %}
